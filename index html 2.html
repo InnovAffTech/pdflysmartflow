@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PDFly SmartFlow — Tous vos outils PDF, un seul espace de travail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+:root{
+  --indigo:#533afd; --indigo-hover:#7389ff; --midnight:#061b31;
+  --slate:#64748d; --steel:#50617a; --smoke:#839bc8;
+  --white:#fff; --mist:#f8fafd; --frost:#e5edf5;
+  --lavender:#b9b9f9; --lilac:#d6d9fc; --peri:#e8e9ff;
+  --deep:#182659; --amethyst:#7f71e6;
+  --maxw:1320px; --radius:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter Tight',ui-sans-serif,system-ui,sans-serif;
+  font-weight:300;
+  font-feature-settings:"ss01" on,"tnum" on;
+  color:var(--midnight); background:var(--white);
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  letter-spacing:-0.01em;
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.container{max-width:var(--maxw);margin:0 auto;padding:0 32px}
+.hidden-init{opacity:0}
+
+/* ---------- NAV ---------- */
+.announce{background:var(--mist);border-bottom:1px solid var(--frost);font-size:13px;color:var(--steel);text-align:center;padding:8px 16px}
+.announce b{color:var(--midnight);font-weight:400}
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.86);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--frost);height:76px;display:flex;align-items:center}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%}
+.logo{display:flex;align-items:center;gap:10px;font-weight:400;color:var(--midnight);font-size:16px;letter-spacing:-0.02em}
+.logo-mark{width:30px;height:30px;border-radius:4px;background:var(--indigo);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:500;letter-spacing:0}
+.nav-links{display:flex;gap:28px;font-size:14px;font-weight:400}
+.nav-links a{color:var(--midnight);position:relative;padding:4px 0}
+.nav-links a:hover{color:var(--indigo)}
+.nav-cta{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-weight:400;font-size:14px;border-radius:var(--radius);border:1px solid transparent;cursor:pointer;line-height:1;transition:all .2s ease;white-space:nowrap}
+.btn-primary{background:var(--indigo);color:#fff;padding:15px 24px 16px}
+.btn-primary:hover{background:var(--indigo-hover)}
+.btn-ghost{background:transparent;color:var(--indigo);border-color:var(--lavender);padding:14px 24px 15px}
+.btn-ghost:hover{background:var(--peri)}
+.btn-tertiary{background:transparent;color:var(--indigo);border-color:var(--lilac);padding:12px 20px}
+.btn-link{color:var(--indigo);font-size:16px;font-weight:400}
+.btn-link::after{content:" ›";margin-left:4px}
+.btn-link:hover{color:var(--indigo-hover)}
+.menu-toggle{display:none;background:transparent;border:1px solid var(--frost);border-radius:4px;padding:10px;cursor:pointer}
+.menu-toggle svg{width:18px;height:18px;stroke:var(--midnight)}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:80px 0 64px;overflow:hidden}
+.hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--frost) 1px,transparent 1px),linear-gradient(90deg,var(--frost) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at 70% 40%,black 0%,transparent 70%);opacity:.5}
+.hero-blur{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,var(--peri) 0%,transparent 70%);top:-120px;right:-80px;filter:blur(40px);opacity:.9;pointer-events:none}
+.hero-inner{position:relative;display:grid;grid-template-columns:1.2fr 1fr;gap:64px;align-items:center;width:100%}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--indigo);background:var(--peri);border:1px solid var(--lilac);border-radius:9999px;padding:6px 12px;letter-spacing:0.02em;text-transform:uppercase;font-weight:400}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--indigo);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1.display{font-size:clamp(44px,6.4vw,84px);font-weight:300;letter-spacing:-0.035em;line-height:1.02;color:var(--midnight);margin:24px 0 32px}
+h1.display .ink{color:var(--indigo)}
+.hero p.lead{font-size:clamp(18px,1.6vw,22px);font-weight:300;line-height:1.4;color:var(--slate);max-width:560px;letter-spacing:-0.012em}
+.hero-cta{display:flex;gap:8px;margin-top:40px;flex-wrap:wrap}
+.hero-proof{display:flex;align-items:center;gap:24px;margin-top:40px;color:var(--steel);font-size:14px}
+.stars{color:var(--indigo);letter-spacing:2px}
+.hero-visual{position:relative;height:520px}
+.card-stack{position:absolute;inset:0}
+.pdf-card{position:absolute;background:#fff;border:1px solid var(--frost);border-radius:4px;padding:20px;width:260px;will-change:transform}
+.pdf-card .hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.pdf-card .ico{width:34px;height:34px;border-radius:4px;background:var(--peri);display:grid;place-items:center}
+.pdf-card .ico svg{width:18px;height:18px;stroke:var(--indigo)}
+.pdf-card .t{font-size:14px;color:var(--midnight);font-weight:400}
+.pdf-card .s{font-size:12px;color:var(--slate);margin-top:2px}
+.pdf-card .bar{height:4px;background:var(--frost);border-radius:2px;overflow:hidden;margin:8px 0}
+.pdf-card .bar i{display:block;height:100%;background:var(--indigo);width:0}
+.pdf-card .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--smoke);margin-top:12px}
+.c1{top:30px;left:20px;transform:rotate(-6deg)}
+.c2{top:80px;right:10px;transform:rotate(4deg)}
+.c3{bottom:40px;left:60px;transform:rotate(-2deg)}
+.c4{bottom:120px;right:40px;transform:rotate(8deg);width:220px}
+
+/* ---------- MARQUEE ---------- */
+.belt{border-top:1px solid var(--frost);border-bottom:1px solid var(--frost);padding:28px 0;background:var(--white);overflow:hidden}
+.belt-track{display:flex;gap:48px;white-space:nowrap;animation:slide 40s linear infinite;color:var(--smoke);font-size:14px;letter-spacing:0.02em}
+.belt-track span{display:inline-flex;align-items:center;gap:8px}
+.belt-track .sep{color:var(--frost)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- SECTIONS ---------- */
+section.block{padding:96px 0;border-bottom:1px solid var(--frost);position:relative}
+.label{font-size:12px;color:var(--smoke);text-transform:uppercase;letter-spacing:0.08em;font-weight:400}
+h2{font-size:clamp(34px,4vw,56px);font-weight:300;letter-spacing:-0.025em;line-height:1.03;color:var(--midnight);margin:16px 0 24px;max-width:860px}
+h2 .ink{color:var(--indigo)}
+.sub{font-size:22px;font-weight:300;color:var(--slate);line-height:1.4;max-width:720px;letter-spacing:-0.012em}
+
+/* ---------- TOOLS GRID ---------- */
+.tools-head{display:flex;align-items:end;justify-content:space-between;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+.tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--frost);border:1px solid var(--frost);border-radius:4px;overflow:hidden}
+.tool{background:#fff;padding:28px;display:flex;flex-direction:column;gap:14px;transition:background .25s;cursor:pointer;min-height:180px}
+.tool:hover{background:var(--mist)}
+.tool .ic{width:40px;height:40px;border-radius:4px;background:var(--peri);display:grid;place-items:center;transition:transform .3s}
+.tool:hover .ic{transform:translateY(-2px)}
+.tool .ic svg{width:20px;height:20px;stroke:var(--indigo);fill:none;stroke-width:1.6}
+.tool h3{font-size:18px;font-weight:400;color:var(--midnight);letter-spacing:-0.015em}
+.tool p{font-size:14px;color:var(--steel);line-height:1.45}
+.tool .go{font-size:13px;color:var(--indigo);margin-top:auto;opacity:0;transform:translateY(4px);transition:all .25s}
+.tool:hover .go{opacity:1;transform:translateY(0)}
+
+/* ---------- FEATURE ---------- */
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.feature ul{list-style:none;margin:32px 0 40px;display:grid;gap:16px}
+.feature li{display:flex;gap:12px;font-size:16px;color:var(--steel);line-height:1.45}
+.feature li svg{flex-shrink:0;width:18px;height:18px;margin-top:3px;stroke:var(--indigo);fill:none;stroke-width:1.8}
+.panel{background:var(--mist);border:1px solid var(--frost);border-radius:4px;padding:32px;position:relative;overflow:hidden}
+.panel .mock{background:#fff;border:1px solid var(--frost);border-radius:4px;padding:20px}
+.mock-head{display:flex;align-items:center;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--frost);margin-bottom:14px;font-size:12px;color:var(--slate)}
+.mock-dots{display:flex;gap:4px}
+.mock-dots i{width:8px;height:8px;border-radius:50%;background:var(--frost)}
+.drop{border:1px dashed var(--lilac);border-radius:4px;padding:28px;text-align:center;color:var(--slate);font-size:14px;background:#fff}
+.drop b{display:block;color:var(--midnight);font-weight:400;margin-bottom:4px;font-size:16px}
+.files{display:grid;gap:8px;margin-top:14px}
+.file{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--frost);border-radius:4px;font-size:13px;color:var(--midnight)}
+.file .pdf-tag{font-size:10px;color:var(--indigo);background:var(--peri);padding:3px 6px;border-radius:2px;letter-spacing:0.05em}
+.file .sz{margin-left:auto;color:var(--smoke);font-size:12px}
+
+/* ---------- STATS ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:48px;margin-top:48px}
+.stat .n{font-size:clamp(40px,4.4vw,64px);font-weight:300;letter-spacing:-0.03em;color:var(--midnight);line-height:1}
+.stat .l{font-size:14px;color:var(--slate);margin-top:12px}
+
+/* ---------- STEPS ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:48px;counter-reset:s}
+.step{position:relative;padding-top:24px;border-top:1px solid var(--frost)}
+.step::before{counter-increment:s;content:"0" counter(s);position:absolute;top:-10px;left:0;background:#fff;padding-right:12px;color:var(--indigo);font-size:14px;font-weight:400;letter-spacing:0.04em}
+.step h3{font-size:22px;font-weight:300;letter-spacing:-0.018em;color:var(--midnight);margin-bottom:12px}
+.step p{font-size:16px;color:var(--steel);line-height:1.45}
+
+/* ---------- PRICING ---------- */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--frost);border:1px solid var(--frost);border-radius:4px;overflow:hidden;margin-top:56px}
+.plan{background:#fff;padding:40px 32px;display:flex;flex-direction:column;gap:20px;position:relative}
+.plan.highlight{background:var(--peri)}
+.plan .tag{font-size:12px;color:var(--smoke);text-transform:uppercase;letter-spacing:0.08em}
+.plan.highlight .tag{color:var(--indigo)}
+.plan .name{font-size:26px;font-weight:300;color:var(--midnight);letter-spacing:-0.02em}
+.plan .amount{font-size:56px;font-weight:300;letter-spacing:-0.035em;color:var(--midnight);line-height:1}
+.plan .amount small{font-size:16px;color:var(--slate);font-weight:300;margin-left:4px}
+.plan .desc{font-size:14px;color:var(--steel);line-height:1.5}
+.plan ul{list-style:none;display:grid;gap:12px;margin-top:8px;flex:1}
+.plan li{font-size:14px;color:var(--steel);display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+.plan li svg{width:14px;height:14px;stroke:var(--indigo);fill:none;stroke-width:2;flex-shrink:0;margin-top:4px}
+.plan .cta{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.plan .cta a{width:100%;justify-content:center}
+.badge-pop{position:absolute;top:16px;right:16px;font-size:11px;color:#fff;background:var(--indigo);padding:4px 8px;border-radius:9999px;letter-spacing:0.04em}
+.pay-strip{margin-top:32px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--steel);font-size:13px}
+.pay-strip .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--frost);border-radius:9999px;background:#fff;color:var(--midnight);font-size:12px}
+.pay-strip svg{width:22px;height:14px}
+
+/* ---------- FAQ ---------- */
+.faq{display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start}
+.q{border-top:1px solid var(--frost);padding:24px 0;cursor:pointer}
+.q:last-child{border-bottom:1px solid var(--frost)}
+.q summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:400;color:var(--midnight);letter-spacing:-0.012em}
+.q summary::-webkit-details-marker{display:none}
+.q summary::after{content:"+";color:var(--indigo);font-size:20px;transition:transform .25s}
+.q[open] summary::after{content:"−"}
+.q p{margin-top:16px;color:var(--steel);font-size:15px;line-height:1.55;max-width:640px}
+
+/* ---------- CTA + FOOTER ---------- */
+.cta-band{padding:120px 0;text-align:left;border-bottom:1px solid var(--frost)}
+.cta-band h2{margin:0 0 24px}
+.cta-band .sub{margin-bottom:40px}
+footer{background:var(--mist);padding:80px 0 40px;color:var(--steel);font-size:14px}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:48px}
+.foot h4{font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--midnight);font-weight:400;margin-bottom:20px}
+.foot ul{list-style:none;display:grid;gap:12px;font-size:14px}
+.foot a:hover{color:var(--indigo)}
+.foot-brand p{color:var(--steel);max-width:320px;margin-top:16px;line-height:1.5}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:64px;padding-top:32px;border-top:1px solid var(--frost);font-size:13px;color:var(--smoke);flex-wrap:wrap;gap:16px}
+
+/* ---------- REVEAL ---------- */
+.reveal-up{opacity:0;transform:translateY(24px)}
+.reveal-fade{opacity:0}
+.char{display:inline-block;opacity:0;transform:translateY(110%)}
+.word{display:inline-block;overflow:hidden;line-height:1.02;padding-bottom:0.05em}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:980px){
+  .nav-links,.nav-cta .btn-ghost{display:none}
+  .menu-toggle{display:inline-flex}
+  .hero{min-height:auto;padding:48px 0}
+  .hero-inner{grid-template-columns:1fr;gap:48px}
+  .hero-visual{height:420px}
+  .tools-grid{grid-template-columns:repeat(2,1fr)}
+  .feature{grid-template-columns:1fr;gap:40px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:32px}
+  .steps{grid-template-columns:1fr;gap:32px}
+  .price-grid{grid-template-columns:1fr}
+  .faq{grid-template-columns:1fr;gap:24px}
+  .foot{grid-template-columns:1fr 1fr;gap:32px}
+  section.block,.cta-band{padding:64px 0}
+}
+@media (max-width:560px){
+  .container{padding:0 20px}
+  .tools-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .foot{grid-template-columns:1fr 1fr}
+  .c4{display:none}
+  .pdf-card{width:220px}
+  h1.display{font-size:44px}
+}
+.mpanel{position:fixed;top:0;right:0;height:100vh;width:min(320px,100%);background:#fff;border-left:1px solid var(--frost);padding:32px 24px;transform:translateX(100%);transition:transform .3s ease;z-index:60;display:flex;flex-direction:column;gap:20px}
+.mpanel.open{transform:translateX(0)}
+.mpanel a{font-size:16px;color:var(--midnight);padding:12px 0;border-bottom:1px solid var(--frost)}
+.mpanel .close{align-self:flex-end;background:transparent;border:none;font-size:22px;color:var(--midnight);cursor:pointer}
+.mpanel .btn{justify-content:center}
+.mbackdrop{position:fixed;inset:0;background:rgba(6,27,49,.3);opacity:0;pointer-events:none;transition:opacity .2s;z-index:55}
+.mbackdrop.on{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+
+<div class="announce"><b>Nouveau —</b> PDFly SmartFlow lance 22 outils IA pour vos PDF. Essayez gratuitement, sans inscription.</div>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a href="https://pdflysmartflow.pro/" class="logo">
+      <span class="logo-mark">PD</span>
+      <span>PDFly SmartFlow</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#outils">Tous les outils</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="#fonctionnement">Comment ça marche</a>
+      <a href="#faq">Aide</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="https://pdflysmartflow.pro/login">Se connecter</a>
+      <a class="btn btn-primary" href="https://pdflysmartflow.pro/tools">Ouvrir un outil</a>
+      <button class="menu-toggle" aria-label="Menu" onclick="document.getElementById('mp').classList.add('open');document.getElementById('mb').classList.add('on')"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="mbackdrop" id="mb" onclick="document.getElementById('mp').classList.remove('open');this.classList.remove('on')"></div>
+<aside class="mpanel" id="mp">
+  <button class="close" onclick="document.getElementById('mp').classList.remove('open');document.getElementById('mb').classList.remove('on')">×</button>
+  <a href="#outils">Tous les outils</a>
+  <a href="#tarifs">Tarifs</a>
+  <a href="#fonctionnement">Comment ça marche</a>
+  <a href="#faq">Aide</a>
+  <a class="btn btn-primary" href="https://pdflysmartflow.pro/tools">Ouvrir un outil</a>
+</aside>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-blur"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow hidden-init" id="eyebrow"><span class="dot"></span> 22 outils · traitement réel · 0 fichier conservé</span>
+      <h1 class="display" id="hl">
+        <span class="word"><span>Tous</span></span>
+        <span class="word"><span>vos</span></span>
+        <span class="word"><span>outils</span></span>
+        <span class="word"><span>PDF.</span></span><br/>
+        <span class="word"><span class="ink">Un</span></span>
+        <span class="word"><span class="ink">seul</span></span>
+        <span class="word"><span class="ink">espace</span></span>
+        <span class="word"><span class="ink">de</span></span>
+        <span class="word"><span class="ink">travail.</span></span>
+      </h1>
+      <p class="lead reveal-up" id="lead">Fusionnez, divisez, compressez, signez et convertissez vos documents. Le traitement est réel, le résultat est téléchargeable, et vos fichiers ne sont jamais conservés.</p>
+      <div class="hero-cta reveal-up" id="hcta">
+        <a class="btn btn-primary" href="https://pdflysmartflow.pro/tools">Ouvrir un outil</a>
+        <a class="btn btn-ghost" href="#tarifs">Voir les tarifs</a>
+      </div>
+      <div class="hero-proof reveal-fade" id="hp">
+        <span class="stars">★★★★★</span>
+        <span>4,9 / 5 · <b style="color:var(--midnight);font-weight:400">12 400+</b> documents traités cette semaine</span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="card-stack">
+        <div class="pdf-card c1" id="k1">
+          <div class="hd">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 7h7l2 2h7v11H4z"/><path d="M4 7v13"/></svg></div>
+            <div><div class="t">Fusionner PDF</div><div class="s">3 fichiers · 4,2 Mo</div></div>
+          </div>
+          <div class="bar"><i style="width:82%"></i></div>
+          <div class="meta"><span>contract.pdf</span><span>82%</span></div>
+        </div>
+        <div class="pdf-card c2" id="k2">
+          <div class="hd">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg></div>
+            <div><div class="t">Compresser</div><div class="s">22,8 Mo → 3,1 Mo</div></div>
+          </div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <div class="meta"><span>−86% de poids</span><span class="ok" style="color:var(--indigo)">Prêt</span></div>
+        </div>
+        <div class="pdf-card c3" id="k3">
+          <div class="hd">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 7h16v13H4z"/><path d="M8 11h8M8 15h5"/></svg></div>
+            <div><div class="t">PDF → Word</div><div class="s">OCR activé</div></div>
+          </div>
+          <div class="bar"><i style="width:64%"></i></div>
+          <div class="meta"><span>page 7 / 11</span><span>64%</span></div>
+        </div>
+        <div class="pdf-card c4" id="k4">
+          <div class="hd">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 20c4-8 12-8 16 0"/><path d="M8 14l3 3 5-6"/></svg></div>
+            <div><div class="t">Signer</div><div class="s">1 signataire</div></div>
+          </div>
+          <div class="meta" style="margin-top:4px"><span class="ok" style="color:var(--indigo)">Signé · 08.12</span><span>v1</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="belt">
+  <div class="belt-track" id="belt"></div>
+</div>
+
+<section class="block" id="outils">
+  <div class="container">
+    <div class="tools-head">
+      <div>
+        <span class="label reveal-up">Produits</span>
+        <h2 class="reveal-up">22 outils pensés pour <span class="ink">travailler vite</span>, en toute confidentialité.</h2>
+        <p class="sub reveal-up">Une surface unique pour fusionner, convertir, protéger ou extraire. Chaque outil fait une chose, bien, et sans jamais stocker vos fichiers.</p>
+      </div>
+      <a class="btn-link reveal-up" href="https://pdflysmartflow.pro/tools">Voir les 22 outils</a>
+    </div>
+
+    <div class="tools-grid" id="toolsGrid">
+      <a class="tool" href="https://pdflysmartflow.pro/tools/merge-pdf">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h7l2 2h7v11H4z"/><path d="M4 7v13"/></svg></div>
+        <h3>Fusionner des PDF</h3>
+        <p>Combinez plusieurs PDF en un seul document. Réordonnez les fichiers avant la fusion.</p>
+        <span class="go">Fusionner les PDF ›</span>
+      </a>
+      <a class="tool" href="https://pdflysmartflow.pro/tools/split-pdf">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg></div>
+        <h3>Diviser un PDF</h3>
+        <p>Découpez un PDF par plages de pages ou générez un fichier distinct par page.</p>
+        <span class="go">Diviser le PDF ›</span>
+      </a>
+      <a class="tool" href="https://pdflysmartflow.pro/tools/compress-pdf">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4l6 6M4 20l6-6M20 4l-6 6M20 20l-6-6"/></svg></div>
+        <h3>Compresser un PDF</h3>
+        <p>Réduisez le poids de vos fichiers en nettoyant structure et métadonnées.</p>
+        <span class="go">Compresser le PDF ›</span>
+      </a>
+      <a class="tool" href="https://pdflysmartflow.pro/tools/pdf-to-word">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z"/><path d="M8 11h8M8 15h5"/></svg></div>
+        <h3>PDF → Word</h3>
+        <p>Convertissez en DOC/DOCX éditables, fidèles à 100 % au document d'origine.</p>
+        <span class="go">Convertir ›</span>
+      </a>
+      <a class="tool" href="https://pdflysmartflow.pro/tools/watermark-pdf">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></div>
+        <h3>Ajouter un filigrane</h3>
+        <p>Apposez texte ou image en filigrane sur toutes les pages, en un clic.</p>
+        <span class="go">Ajouter ›</span>
+      </a>
+      <a class="tool" href="https://pdflysmartflow.pro/tools/sign-pdf">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20c4-8 12-8 16 0"/><path d="M8 14l3 3 5-6"/></svg></div>
+        <h3>Signer un PDF</h3>
+        <p>Signature manuscrite dessinée à la souris, importée ou saisie au clavier.</p>
+        <span class="go">Signer ›</span>
+      </a>
+      <a class="tool" href="https://pdflysmartflow.pro/tools/jpg-to-pdf">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M8 12l3 3 5-6"/></svg></div>
+        <h3>Images → PDF</h3>
+        <p>Assemblez JPG ou PNG en un PDF propre, dans l'ordre que vous choisissez.</p>
+        <span class="go">Convertir ›</span>
+      </a>
+      <a class="tool" href="https://pdflysmartflow.pro/tools/protect-pdf">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 100-8 4 4 0 000 8z"/><path d="M4 21v-1a6 6 0 0116 0v1"/></svg></div>
+        <h3>Protéger & déverrouiller</h3>
+        <p>Ajoutez un mot de passe, chiffrez ou retirez la protection d'un PDF existant.</p>
+        <span class="go">Sécuriser ›</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="fonctionnement">
+  <div class="container feature">
+    <div class="copy">
+      <span class="label reveal-up">Flux de travail</span>
+      <h2 class="reveal-up">Du dépôt au téléchargement, <span class="ink">en trois mouvements.</span></h2>
+      <p class="sub reveal-up">Une interface sobre, pensée comme un terminal. Vous déposez, nous traitons, vous récupérez. Rien ne reste sur nos serveurs.</p>
+      <ul class="reveal-up">
+        <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Traitement serveur réel — pas d'aperçu dégradé</li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Suppression automatique des fichiers après téléchargement</li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Fonctionne depuis n'importe quel appareil, sans installation</li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Interface disponible en français et en anglais</li>
+      </ul>
+      <a class="btn btn-primary" href="https://pdflysmartflow.pro/tools">Essayer maintenant</a>
+    </div>
+    <div class="panel" id="panelMock">
+      <div class="mock">
+        <div class="mock-head">
+          <div class="mock-dots"><i></i><i></i><i></i></div>
+          <span style="margin-left:8px">pdflysmartflow.pro / fusionner</span>
+        </div>
+        <div class="drop"><b>Déposez vos PDF ici</b>ou cliquez pour parcourir. Jusqu'à 100 Mo.</div>
+        <div class="files">
+          <div class="file"><span class="pdf-tag">PDF</span>contrat-commercial.pdf <span class="sz">1,2 Mo</span></div>
+          <div class="file"><span class="pdf-tag">PDF</span>annexe-financiere.pdf <span class="sz">2,8 Mo</span></div>
+          <div class="file"><span class="pdf-tag">PDF</span>signatures.pdf <span class="sz">0,4 Mo</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px;color:var(--slate)">
+          <span>3 fichiers prêts</span>
+          <span style="color:var(--indigo)">Fusionner →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="container">
+    <span class="label reveal-up">Chiffres</span>
+    <h2 class="reveal-up">Pensé pour <span class="ink">la cadence</span> d'un vrai poste de travail.</h2>
+    <p class="sub reveal-up">Des traitements rapides, une infra stable, et une discipline stricte sur vos données.</p>
+    <div class="stats">
+      <div class="stat"><div class="n" data-num="22" data-suffix="">0</div><div class="l">Outils disponibles</div></div>
+      <div class="stat"><div class="n" data-num="100" data-suffix="%">0</div><div class="l">Fichiers supprimés après usage</div></div>
+      <div class="stat"><div class="n" data-num="180" data-suffix="+">0</div><div class="l">Pays où le paiement fonctionne</div></div>
+      <div class="stat"><div class="n" data-num="8" data-suffix="s">0</div><div class="l">Temps moyen par traitement</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="container">
+    <span class="label reveal-up">Comment ça marche</span>
+    <h2 class="reveal-up">Trois étapes. <span class="ink">Zéro friction.</span></h2>
+    <div class="steps">
+      <div class="step reveal-up">
+        <h3>Ouvrez un outil</h3>
+        <p>22 outils en accès direct, sans compte. Fusion, conversion, signature, OCR, compression, protection.</p>
+      </div>
+      <div class="step reveal-up">
+        <h3>Déposez vos fichiers</h3>
+        <p>Glissez-déposez, importez depuis le cloud ou prenez une photo. Vos fichiers sont traités en mémoire, puis effacés.</p>
+      </div>
+      <div class="step reveal-up">
+        <h3>Téléchargez le résultat</h3>
+        <p>Le document est prêt en quelques secondes. Rien n'est conservé, rien n'est partagé.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="tarifs">
+  <div class="container">
+    <span class="label reveal-up">Tarifs</span>
+    <h2 class="reveal-up">Un prix simple. <span class="ink">Pas d'abonnement piégé.</span></h2>
+    <p class="sub reveal-up">Payez une fois par mois, annulez en un clic. Paiement par carte Visa et Mastercard dans plus de 180 pays, via Chariow.</p>
+
+    <div class="price-grid">
+      <div class="plan reveal-up">
+        <span class="tag">Free</span>
+        <div class="name">Gratuit</div>
+        <div class="amount">0 $<small>/ mois</small></div>
+        <p class="desc">Pour essayer tous les outils et traiter quelques fichiers par jour.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Accès aux 22 outils</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Jusqu'à 3 traitements par jour</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Fichiers jusqu'à 25 Mo</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Suppression auto après usage</li>
+        </ul>
+        <div class="cta">
+          <a class="btn btn-ghost" href="https://pdflysmartflow.pro/tools">Commencer gratuitement</a>
+        </div>
+      </div>
+
+      <div class="plan highlight reveal-up">
+        <span class="badge-pop">Populaire</span>
+        <span class="tag">Starter</span>
+        <div class="name">Starter</div>
+        <div class="amount">2 $<small>/ mois</small></div>
+        <p class="desc">Pour un usage régulier, sans se poser la question du quota.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Traitements illimités</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Fichiers jusqu'à 200 Mo</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Priorité de traitement</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Historique 7 jours optionnel</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Support par e-mail</li>
+        </ul>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://pdflysmartflow.pro/pricing/starter">Passer à Starter</a>
+          <a class="btn btn-tertiary" href="https://pdflysmartflow.pro/tools">Essayer d'abord gratuitement</a>
+        </div>
+      </div>
+
+      <div class="plan reveal-up">
+        <span class="tag">Pro</span>
+        <div class="name">Pro</div>
+        <div class="amount">5 $<small>/ mois</small></div>
+        <p class="desc">Pour les équipes, l'OCR avancé et les gros volumes.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Tout Starter, sans limite</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Fichiers jusqu'à 1 Go</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>OCR multilingue, 40+ langues</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Traitement par lots</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Jusqu'à 3 sièges inclus</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Support prioritaire</li>
+        </ul>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://pdflysmartflow.pro/pricing/pro">Passer à Pro</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pay-strip">
+      <span>Paiement sécurisé par</span>
+      <span class="pill">
+        <svg viewBox="0 0 48 30" fill="none"><rect width="48" height="30" rx="4" fill="#133489"/><path d="M19.6 20h-3L18.6 10h3l-2 10zm9.8-9.8c-.6-.2-1.5-.5-2.7-.5-3 0-5.1 1.5-5.1 3.6 0 1.6 1.5 2.5 2.7 3 1.2.6 1.6 1 1.6 1.5 0 .8-1 1.2-2 1.2-1.3 0-2.1-.2-3.2-.7l-.4-.2-.5 2.8c.8.3 2.2.6 3.7.6 3.2 0 5.3-1.5 5.3-3.8 0-1.3-.8-2.3-2.6-3-1.1-.5-1.8-.8-1.8-1.3 0-.5.6-1 1.9-1 1.1 0 1.8.2 2.4.4l.3.1.4-2.7zm7.6-.2h-2.3c-.7 0-1.3.2-1.6 1l-4.5 8.8h3.2l.6-1.7h3.9l.4 1.7h2.8l-2.5-9.8zm-3.6 6.2c.3-.7 1.2-3.2 1.2-3.2 0 .1.3-.7.4-1l.2 1 .7 3.2h-2.5zM14 10l-3 6.7-.3-1.6c-.6-1.9-2.4-3.9-4.5-4.9L9 20h3.3l4.9-10H14z" fill="#fff"/></svg>
+        Visa
+      </span>
+      <span class="pill">
+        <svg viewBox="0 0 48 30"><rect width="48" height="30" rx="4" fill="#061b31"/><circle cx="19" cy="15" r="7" fill="#eb001b"/><circle cx="29" cy="15" r="7" fill="#f79e1b" fill-opacity=".85"/></svg>
+        Mastercard
+      </span>
+      <span class="pill">Chariow Checkout</span>
+      <span>· 180+ pays supportés · Annulation en un clic</span>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <div class="container faq">
+    <div>
+      <span class="label reveal-up">FAQ</span>
+      <h2 class="reveal-up">Vos questions, <span class="ink">nos réponses.</span></h2>
+      <p class="sub reveal-up">Vous ne trouvez pas ce que vous cherchez ? <a href="mailto:contact@pdflysmartflow.pro" style="color:var(--indigo);text-decoration:underline">Écrivez-nous</a>.</p>
+    </div>
+    <div>
+      <details class="q" open><summary>Mes fichiers sont-ils conservés ?</summary><p>Non. Vos documents sont traités en mémoire puis supprimés dès la fin du téléchargement. Nous n'avons aucun accès au contenu et nous ne le partageons jamais.</p></details>
+      <details class="q"><summary>Dans quels pays le paiement fonctionne-t-il ?</summary><p>Partout. Chariow accepte Visa, Mastercard et les principales cartes bancaires dans plus de 180 pays. Vous êtes débité dans la devise de votre carte.</p></details>
+      <details class="q"><summary>Puis-je annuler mon abonnement ?</summary><p>Oui, en un clic, depuis votre espace. Pas de frais cachés, pas d'engagement.</p></details>
+      <details class="q"><summary>Quelle différence entre Starter et Pro ?</summary><p>Starter couvre un usage individuel régulier. Pro ajoute l'OCR multilingue, le traitement par lots, les fichiers jusqu'à 1 Go et trois sièges pour une petite équipe.</p></details>
+      <details class="q"><summary>Avez-vous une version gratuite ?</summary><p>Oui. Le plan Free donne accès aux 22 outils, jusqu'à trois traitements par jour et des fichiers de 25 Mo. Aucune carte requise.</p></details>
+      <details class="q"><summary>Puis-je l'utiliser sur mobile ?</summary><p>Oui, l'interface est entièrement responsive. Vous pouvez signer un PDF depuis votre téléphone en quelques secondes.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <span class="label reveal-up">Prêt à commencer</span>
+    <h2 class="reveal-up">Votre premier PDF <span class="ink">dans 20 secondes.</span></h2>
+    <p class="sub reveal-up">Aucun compte requis pour essayer. Payez seulement si vous en avez besoin.</p>
+    <div class="hero-cta reveal-up" style="margin-top:32px">
+      <a class="btn btn-primary" href="https://pdflysmartflow.pro/tools">Ouvrir un outil</a>
+      <a class="btn btn-ghost" href="#tarifs">Comparer les tarifs</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="foot">
+      <div class="foot-brand">
+        <a href="https://pdflysmartflow.pro/" class="logo"><span class="logo-mark">PD</span><span>PDFly SmartFlow</span></a>
+        <p>Tous vos outils PDF dans un seul espace de travail. Traitement réel, zéro conservation.</p>
+      </div>
+      <div>
+        <h4>Produit</h4>
+        <ul>
+          <li><a href="https://pdflysmartflow.pro/tools">Tous les outils</a></li>
+          <li><a href="https://pdflysmartflow.pro/#tarifs">Tarifs</a></li>
+          <li><a href="https://pdflysmartflow.pro/#fonctionnement">Comment ça marche</a></li>
+          <li><a href="https://pdflysmartflow.pro/tools">Ouvrir l'app</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Société</h4>
+        <ul>
+          <li><a href="https://pdflysmartflow.pro/about">À propos</a></li>
+          <li><a href="https://pdflysmartflow.pro/blog">Blog</a></li>
+          <li><a href="https://pdflysmartflow.pro/contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Ressources</h4>
+        <ul>
+          <li><a href="https://pdflysmartflow.pro/#faq">Aide</a></li>
+          <li><a href="https://pdflysmartflow.pro/status">Statut</a></li>
+          <li><a href="https://pdflysmartflow.pro/changelog">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Légal</h4>
+        <ul>
+          <li><a href="https://pdflysmartflow.pro/terms">Conditions</a></li>
+          <li><a href="https://pdflysmartflow.pro/privacy">Confidentialité</a></li>
+          <li><a href="https://pdflysmartflow.pro/cookies">Cookies</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 PDFly SmartFlow — pdflysmartflow.pro</span>
+      <span>Paiements Chariow · Visa · Mastercard · 180+ pays</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const PDFLY_BASE_URL = "https://pdflysmartflow.pro";
+
+(function(){
+  const items = ['Fusionner','Diviser','Compresser','PDF → Word','Word → PDF','PDF → JPG','JPG → PDF','PDF → Excel','Excel → PDF','PDF → PowerPoint','Signer','Filigrane','Protéger','Déverrouiller','OCR','Réorganiser','Tourner','Numéroter','Réparer','Comparer','Éditer','Extraire'];
+  const wrap = document.getElementById('belt');
+  const seg = items.map(i=>`<span>${i}</span><span class="sep">·</span>`).join('');
+  wrap.innerHTML = seg + seg;
+})();
+
+(function(){
+  const spans = document.querySelectorAll('#hl .word > span');
+  spans.forEach(s=>{
+    const txt = s.textContent;
+    s.textContent = '';
+    [...txt].forEach(ch=>{
+      const el=document.createElement('span');
+      el.className='char';
+      el.textContent=ch;
+      s.appendChild(el);
+    });
+    s.appendChild(document.createTextNode('\u00A0'));
+  });
+})();
+
+gsap.registerPlugin(ScrollTrigger);
+
+const tl = gsap.timeline({defaults:{ease:'power3.out'}});
+tl.to('#eyebrow',{opacity:1,y:0,duration:.6,delay:.15})
+  .to('#hl .char',{y:0,opacity:1,duration:.75,stagger:0.018},'-=0.2')
+  .to('#lead',{opacity:1,y:0,duration:.7},'-=0.4')
+  .to('#hcta',{opacity:1,y:0,duration:.6},'-=0.4')
+  .to('#hp',{opacity:1,duration:.6},'-=0.3');
+
+['#k1','#k2','#k3','#k4'].forEach((sel,i)=>{
+  const el = document.querySelector(sel);
+  if(!el) return;
+  gsap.from(el,{y:40,opacity:0,duration:1,delay:.4+i*0.12,ease:'power3.out'});
+  gsap.to(el,{y:'+=14',duration:3+i*0.4,yoyo:true,repeat:-1,ease:'sine.inOut',delay:1.2});
+});
+
+gsap.to('#k1',{yPercent:-12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+gsap.to('#k2',{yPercent:-22,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+gsap.to('#k3',{yPercent:-8,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+gsap.to('#k4',{yPercent:-28,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+
+gsap.utils.toArray('.reveal-up').forEach(el=>{
+  gsap.fromTo(el,{opacity:0,y:28},{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}});
+});
+
+gsap.utils.toArray('.reveal-fade').forEach(el=>{
+  gsap.fromTo(el,{opacity:0},{opacity:1,duration:1,ease:'power1.out',scrollTrigger:{trigger:el,start:'top 90%'}});
+});
+
+gsap.fromTo('.tool',{opacity:0,y:20},{opacity:1,y:0,duration:.7,stagger:0.06,ease:'power3.out',
+  scrollTrigger:{trigger:'#toolsGrid',start:'top 85%'}});
+
+gsap.to('#panelMock',{y:-40,ease:'none',scrollTrigger:{trigger:'#panelMock',start:'top bottom',end:'bottom top',scrub:true}});
+
+gsap.utils.toArray('.stat .n').forEach(el=>{
+  const n = parseFloat(el.dataset.num);
+  const suf = el.dataset.suffix || '';
+  const obj = {v:0};
+  ScrollTrigger.create({
+    trigger:el,start:'top 85%',once:true,
+    onEnter:()=>gsap.to(obj,{v:n,duration:1.6,ease:'power2.out',
+      onUpdate:()=>{el.textContent = Math.round(obj.v)+suf}})
+  });
+});
+
+gsap.fromTo('.plan',{opacity:0,y:24},{opacity:1,y:0,duration:.8,stagger:0.12,ease:'power3.out',
+  scrollTrigger:{trigger:'.price-grid',start:'top 85%'}});
+
+gsap.utils.toArray('.label').forEach(el=>{
+  gsap.fromTo(el,{letterSpacing:'0em',opacity:0},{letterSpacing:'0.08em',opacity:1,duration:.9,ease:'power2.out',
+    scrollTrigger:{trigger:el,start:'top 90%'}});
+});
+</script>
+</body>
+</html>
